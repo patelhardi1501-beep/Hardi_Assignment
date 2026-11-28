@@ -4,7 +4,7 @@ A small Playwright + TypeScript framework for Sauce Demo UI tests, Restful-Booke
 
 ## Requirements and setup
 
-- Node.js 18 or newer (CI currently uses Node 20).
+- Node.js 20 or newer (the installed Playwright version requires Node 20+; CI uses Node 20).
 - Copy `.env.example` to `.env` and set the demo credentials there. The values in the example are publicly documented demo credentials; replace them if the services change. Never commit `.env`.
 - Install and prepare Chromium:
 
@@ -66,15 +66,23 @@ Useful quality commands: `npm run lint`, `npm run format:check`, and `npm run ty
 
 The supplied junior PR review, ranked findings, and corrected independent spec are in [`docs/TRIAGE.md`](docs/TRIAGE.md) and [`tests/triage/triage.spec.ts`](tests/triage/triage.spec.ts). Known `problem_user` image behavior is kept visible as an expected failure in `tests/ui/sauce.problem.spec.ts`.
 
-The required repeated run is `npm run test:repeat`. The current [`docs/RELIABILITY.md`](docs/RELIABILITY.md) clearly records that a five-repeat run has not yet been executed; update it with actual run results before submitting.
+The required repeated run is `npm run test:repeat`. The first individual UI/API runs and the fixes made afterward are recorded in [`docs/RELIABILITY.md`](docs/RELIABILITY.md). The suites have not yet been rerun after those fixes, and the five-repeat reliability run is still pending.
 
 ## AI use
 
-See [`docs/AI_USAGE.md`](docs/AI_USAGE.md) for tools used, an example of weak output caught during work, and the verification limits. Review and understand the code before submission; the automated suite has not yet been executed in this workspace.
+See [`docs/AI_USAGE.md`](docs/AI_USAGE.md) for tools used, an example of weak output caught during work, and the verification limits. Review and understand the code before submission; initial UI/API runs were executed, but the latest fixes are not verified yet.
 
 ## Scope and remaining work
 
-This repository contains representative coverage across every assignment area. This workspace did not have Node/npm or Git available, so dependencies were not installed, tests were not executed, and no package lock or commit history has been generated. Before final submission, install Node and Git, run `npm install`, commit the generated `package-lock.json`, switch CI installs to `npm ci`, initialize/maintain the Git history, run lint/typecheck and the full repeated suite, fix any failures, and attach a successful CI run link or screenshot. Confirm CI repository secrets are configured for the Sauce Demo role usernames/password and Booker auth (`SAUCEDEMO_USERNAME`, `SAUCEDEMO_PASSWORD`, `SAUCEDEMO_LOCKED_USERNAME`, `SAUCEDEMO_PROBLEM_USERNAME`, `SAUCEDEMO_PERFORMANCE_USERNAME`, `BOOKER_USERNAME`, `BOOKER_PASSWORD`). Sharding and broader edge-case coverage are left for further time.
+The repository contains representative coverage across every assignment area. Dependencies and a lockfile are now present. The initial test run found selector mismatches in the Sauce Demo UI tests and a plain-text error response in the malformed-payload API test; both have been fixed, but the fixes still need verification. Before submission:
+
+1. Run `npm run lint` and `npm run typecheck`.
+2. Rerun `npm run test:ui` and `npm run test:api`; fix any remaining failures. The `problem_user` test is intentionally marked as an expected failure.
+3. Run `npm run test:repeat` (four workers, five repetitions) and record the actual results in `docs/RELIABILITY.md`.
+4. Confirm GitHub Actions secrets are configured for Sauce Demo and Booker (`SAUCEDEMO_USERNAME`, `SAUCEDEMO_PASSWORD`, `SAUCEDEMO_LOCKED_USERNAME`, `SAUCEDEMO_PROBLEM_USERNAME`, `SAUCEDEMO_PERFORMANCE_USERNAME`, `BOOKER_USERNAME`, `BOOKER_PASSWORD`).
+5. Push the changes, confirm a successful Actions run, and add its link or a screenshot here before submitting.
+
+Sharding and broader edge-case coverage are left for further time.
 
 ## Assignment timing and submission
 
