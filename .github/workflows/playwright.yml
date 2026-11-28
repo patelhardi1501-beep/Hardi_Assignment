@@ -1,0 +1,100 @@
+name: Playwright
+
+on:
+  pull_request:
+  schedule:
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: ${{ runner.os }}-npm-
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Run smoke tests
+        run: npx playwright test --grep @smoke
+        env:
+          SAUCEDEMO_USERNAME: ${{ secrets.SAUCEDEMO_USERNAME }}
+          SAUCEDEMO_PASSWORD: ${{ secrets.SAUCEDEMO_PASSWORD }}
+          SAUCEDEMO_LOCKED_USERNAME: ${{ secrets.SAUCEDEMO_LOCKED_USERNAME }}
+          SAUCEDEMO_PROBLEM_USERNAME: ${{ secrets.SAUCEDEMO_PROBLEM_USERNAME }}
+          SAUCEDEMO_PERFORMANCE_USERNAME: ${{ secrets.SAUCEDEMO_PERFORMANCE_USERNAME }}
+          BOOKER_USERNAME: ${{ secrets.BOOKER_USERNAME }}
+          BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
+      - name: Upload Sauce Demo and API smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-main-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Run TodoMVC smoke tests
+        run: npx cross-env APP=todomvc playwright test --project=ui --grep @smoke
+      - name: Upload TodoMVC smoke report and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-todomvc-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json') }}
+          restore-keys: ${{ runner.os }}-npm-
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Run Sauce Demo and API regression
+        run: npx playwright test
+        env:
+          SAUCEDEMO_USERNAME: ${{ secrets.SAUCEDEMO_USERNAME }}
+          SAUCEDEMO_PASSWORD: ${{ secrets.SAUCEDEMO_PASSWORD }}
+          SAUCEDEMO_LOCKED_USERNAME: ${{ secrets.SAUCEDEMO_LOCKED_USERNAME }}
+          SAUCEDEMO_PROBLEM_USERNAME: ${{ secrets.SAUCEDEMO_PROBLEM_USERNAME }}
+          SAUCEDEMO_PERFORMANCE_USERNAME: ${{ secrets.SAUCEDEMO_PERFORMANCE_USERNAME }}
+          BOOKER_USERNAME: ${{ secrets.BOOKER_USERNAME }}
+          BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
+      - name: Save Sauce Demo and API report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-nightly-main-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Run TodoMVC regression
+        run: npx cross-env APP=todomvc playwright test --project=ui
+      - name: Save TodoMVC report and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-nightly-todomvc-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
